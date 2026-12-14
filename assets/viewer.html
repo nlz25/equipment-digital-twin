@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src blob: data:; worker-src blob:"
+  />
+  <title>@@TITLE@@ · 3D view</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f3f5;
+      font:
+        14px/1.35 -apple-system,
+        BlinkMacSystemFont,
+        system-ui,
+        sans-serif;
+      color: #17283a;
+    }
+    body,
+    main {
+      height: 100vh;
+      height: 100dvh;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header,
+    footer,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    footer {
+      background: #fff;
+      padding: 12px 18px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #d9e0e5;
+    }
+    h1 {
+      font-size: 17px;
+      margin: 0 auto 0 0;
+      line-height: 1.4;
+      font-weight: 640;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    svg {
+      flex: none;
+      width: 23px;
+      color: #176ace;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      accent-color: #1466c4;
+      max-width: 100%;
+      min-width: 0;
+    }
+    button,
+    select {
+      height: 36px;
+      border: 1px solid #d6dfe5;
+      padding: 0 12px;
+      background: white;
+      border-radius: 7px;
+      font-weight: 510;
+    }
+    button:hover,
+    select:hover {
+      background: #f1f7fe;
+    }
+    button[aria-pressed='true'],
+    button.primary {
+      background: #1262bf;
+      border-color: #1262bf;
+      color: white;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #559bf4;
+      outline-offset: 2px;
+    }
+    button:disabled {
+      color: #a1afbd;
+      cursor: default;
+      background: #f9fafb;
+    }
+    #stage {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+      background: radial-gradient(ellipse at 50% 37%, #fafbfd 0, #e6ebef 85%, #dce2e7);
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    nav {
+      gap: 4px;
+    }
+    nav button {
+      border: 0;
+      height: 32px;
+      padding: 0 10px;
+    }
+    nav {
+      padding: 3px;
+      border: 1px solid #d9e1e7;
+      border-radius: 9px;
+    }
+    #status {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 15px;
+      margin: 0;
+      max-width: 40ch;
+    }
+    #legend {
+      position: absolute;
+      left: 16px;
+      bottom: 12px;
+      right: 16px;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: #485c71;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    #legend span {
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: #f8fafbdd;
+    }
+    footer {
+      border-top: 1px solid #d8dfe5;
+    }
+    #part {
+      max-width: min(46vw, 350px);
+    }
+    #timeline {
+      flex-wrap: wrap;
+      flex: 1 0 100%;
+      font-variant-numeric: tabular-nums;
+    }
+    #seek {
+      flex: 1;
+      min-width: 65px;
+    }
+    #event {
+      max-width: 45ch;
+      overflow-wrap: anywhere;
+    }
+    #play {
+      width: 70px;
+    }
+    #clip {
+      max-width: 140px;
+    }
+    .muted {
+      color: #55697d;
+      font-size: 12px;
+    }
+    #note {
+      margin-left: auto;
+    }
+    #isolate {
+      margin-right: 4px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 680px) {
+      header,
+      footer {
+        padding: 9px 11px;
+        gap: 7px;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+      }
+      nav button {
+        flex: 1;
+        font-size: 13px;
+      }
+      h1 {
+        font-size: 15px;
+        max-width: calc(100vw - 148px);
+      }
+      button,
+      select {
+        font-size: 13px;
+        padding: 0 8px;
+      }
+      #legend {
+        font-size: 11px;
+        left: 9px;
+        bottom: 8px;
+        gap: 3px;
+      }
+      #note {
+        display: none;
+      }
+      #timeline {
+        gap: 6px;
+        font-size: 12px;
+      }
+      #event {
+        width: 100%;
+      }
+      #clip {
+        max-width: 90px;
+      }
+      #part {
+        flex: 1;
+      }
+      #play {
+        width: 57px;
+      }
+    }
+    @media (max-height: 460px) {
+      header,
+      footer {
+        padding: 5px 8px;
+      }
+      #note,
+      #legend {
+        display: none;
+      }
+      nav {
+        width: auto;
+        order: 0;
+      }
+      nav button {
+        padding: 0 8px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linejoin="round"
+      >
+        <path d="M12 1.8 21 7v10l-9 5.2L3 17V7zM3 7l9 5.2L21 7M12 12.2v10" />
+      </svg>
+      <h1>@@TITLE@@</h1>
+      <nav aria-label="Camera">
+        <button data-view="iso" aria-pressed="true">3D</button
+        ><button data-view="front">Front</button><button data-view="side">Side</button
+        ><button data-view="top">Top</button>
+      </nav>
+      <button id="reset" title="Restore the full model">Reset</button
+      ><button id="expand" title="Full screen" aria-label="Full screen">⛶</button>
+    </header>
+    <section id="stage" aria-label="Interactive model">
+      <p id="status" role="status">Loading geometry…</p>
+      <div id="legend"><span id="size"></span><span id="summary"></span></div>
+    </section>
+    <footer>
+      <select id="part" aria-label="Select a part">
+        <option value="">All parts</option>
+      </select>
+      <button id="focus" disabled>Focus</button>
+      <button id="isolate" disabled aria-pressed="false">Isolate</button>
+      <span class="muted" id="note">Drag to orbit · Right-drag to pan · Scroll to zoom</span>
+      <div class="row" id="timeline" hidden>
+        <select id="clip" aria-label="Animation"></select
+        ><button class="primary" id="play">Play</button>
+        <input type="range" id="seek" min="0" step="any" value="0" aria-label="Playback time" />
+        <output id="time"></output>
+        <select id="speed" aria-label="Playback speed">
+          <option value=".25">¼×</option>
+          <option value=".5">½×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+        <span id="event"></span>
+      </div>
+    </footer>
+  </main>
+  <script type="application/octet-stream" id="model">
+    @@MODEL@@
+  </script>
+  <script>
+    @@CODE@@
+  </script>
+  <template id="credits"><pre>@@LICENSE@@</pre></template>
+</html>

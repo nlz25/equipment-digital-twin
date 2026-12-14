@@ -1,0 +1,4 @@
+interface:
+  display_name: "设备数字孪生"
+  short_description: "从 CAD、手册和操作视频构建设备数字孪生，缺图时检索公开资料"
+  default_prompt: "用 $equipment-digital-twin 根据我的设备型号和现有资料构建三维数字孪生，优先使用原始 CAD，缺图时查找公开图纸，查看同型号操作视频并对照手册核验交互，交付可交互模型并说明验证结果和估算项。"
